@@ -10,7 +10,7 @@
 
 ## Скачать
 
-| Система | Версия 1.2.1 | Как запустить |
+| Система | Релиз 1.0.0 | Как запустить |
 | --- | --- | --- |
 | Windows x64 | [ZIP][windows] | Распакуйте архив целиком и запустите `QR-Most.exe`. |
 | Linux x64 | [TAR.GZ][linux] | Распакуйте архив и запустите `./QR-Most` из папки приложения. [Системные зависимости](BUILD.md#linux-x64) |
@@ -69,9 +69,9 @@ dotnet run --project src/QrMost.Cli -- history ./qr-most-state.json
 Шрифт Onest используется по лицензии [SIL Open Font License](src/QrMost.App/Assets/Fonts/Onest-OFL.txt).
 
 [releases]: https://github.com/Dlnety/QR-bridge/releases
-[windows]: https://github.com/Dlnety/QR-bridge/releases/download/v1.2.1/QR-Most-Windows-x64-1.2.1.zip
-[linux]: https://github.com/Dlnety/QR-bridge/releases/download/v1.2.1/QR-Most-Linux-x64-1.2.1.tar.gz
-[mac-arm]: https://github.com/Dlnety/QR-bridge/releases/download/v1.2.1/QR-Most-macOS-Apple-Silicon-1.2.1.zip
-[mac-intel]: https://github.com/Dlnety/QR-bridge/releases/download/v1.2.1/QR-Most-macOS-Intel-1.2.1.zip
-[android]: https://github.com/Dlnety/QR-bridge/releases/download/v1.2.1/QR-Most-Android-ARM64-1.2.1.apk
+[windows]: https://github.com/Dlnety/QR-bridge/releases/download/v1.0.0/QR-Most-Windows-x64-1.0.0.zip
+[linux]: https://github.com/Dlnety/QR-bridge/releases/download/v1.0.0/QR-Most-Linux-x64-1.0.0.tar.gz
+[mac-arm]: https://github.com/Dlnety/QR-bridge/releases/download/v1.0.0/QR-Most-macOS-Apple-Silicon-1.0.0.zip
+[mac-intel]: https://github.com/Dlnety/QR-bridge/releases/download/v1.0.0/QR-Most-macOS-Intel-1.0.0.zip
+[android]: https://github.com/Dlnety/QR-bridge/releases/download/v1.0.0/QR-Most-Android-ARM64-1.0.0.apk
 [issues]: https://github.com/Dlnety/QR-bridge/issues
