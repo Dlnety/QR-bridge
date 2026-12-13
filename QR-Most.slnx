@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/QrMost.Core/QrMost.Core.csproj" />
+    <Project Path="src/QrMost.App/QrMost.App.csproj" />
+    <Project Path="src/QrMost.Desktop/QrMost.Desktop.csproj" />
+    <Project Path="src/QrMost.Cli/QrMost.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/QrMost.Tests/QrMost.Tests.csproj" />
+  </Folder>
+</Solution>

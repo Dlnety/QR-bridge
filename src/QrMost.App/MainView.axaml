@@ -1,0 +1,238 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:QrMost.App"
+             x:Class="QrMost.App.MainView"
+             SizeChanged="Resize">
+  <Grid>
+    <Grid x:Name="MainSurface" RowDefinitions="Auto,*,Auto">
+      <Grid x:Name="Header" Margin="40,28" ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Width="38" Height="38" Background="{StaticResource Accent}" CornerRadius="12">
+            <PathIcon Width="19" Height="19" Data="M2,2H9V9H2Z M13,2H20V9H13Z M2,13H9V20H2Z M13,13H16V16H13Z M17,17H20V20H17Z" />
+          </Border>
+          <TextBlock Text="QR-мост" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="outline icon" Click="SettingsClick"
+                ToolTip.Tip="Настройки" AutomationProperties.Name="Настройки">
+          <PathIcon Width="19" Height="19"
+                    Data="M9.3 2h5.4l.6 3.2 1.4.8 3.1-1 2.7 4.7-2.5 2.2v1.6l2.5 2.2-2.7 4.7-3.1-1-1.4.8-.6 3.2H9.3l-.6-3.2-1.4-.8-3.1 1-2.7-4.7L4 13.5v-1.6L1.5 9.7 4.2 5l3.1 1 1.4-.8z M12 8.5a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4Z" />
+        </Button>
+      </Grid>
+
+      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+        <Grid x:Name="HeroCard" Background="Transparent">
+          <StackPanel x:Name="PageBody" MaxWidth="720" Margin="20,12,20,20"
+                      VerticalAlignment="Center" Spacing="20">
+            <StackPanel Spacing="22">
+              <Grid>
+                <local:DeviceScene x:Name="DeviceArt" Height="260" MaxWidth="640" IsHitTestVisible="False"
+                                   SizeChanged="MoveHandTarget" AutomationProperties.Name="Устройства" />
+                <Border x:Name="HandTarget" Classes="handTarget" IsVisible="False"
+                        Width="48" Height="48" CornerRadius="24" HorizontalAlignment="Center"
+                        VerticalAlignment="Center" Cursor="Hand" DoubleTapped="HandsDoubleTapped"
+                        ToolTip.Tip="Нажмите дважды, чтобы отключиться"
+                        AutomationProperties.Name="Двойное нажатие для отключения устройств" />
+              </Grid>
+
+              <StackPanel x:Name="QrPanel" Spacing="4" IsVisible="False">
+                <local:QrCodeView x:Name="QrImage" Width="300" Height="300" HorizontalAlignment="Center"
+                                  AutomationProperties.Name="QR-код приглашения" />
+                <TextBlock x:Name="EndpointText" Classes="muted" FontSize="13" TextAlignment="Center" />
+              </StackPanel>
+
+              <TextBlock x:Name="HeroTitle" Text="Подключите устройство" FontSize="38" FontWeight="SemiBold"
+                         TextWrapping="Wrap" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+
+              <StackPanel x:Name="StartButtons" Spacing="12">
+                <WrapPanel ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Center">
+                  <Button x:Name="CameraButton" Classes="primary" Click="CameraClick" Content="Сканировать камерой" />
+                  <Button x:Name="HostButton" Classes="outline" Click="HostClick" Content="Показать QR" />
+                </WrapPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                  <Button Classes="quiet icon" Click="ReadQrClick" ToolTip.Tip="Открыть QR с изображения"
+                          AutomationProperties.Name="Открыть QR с изображения">
+                    <PathIcon Width="18" Height="18"
+                              Data="M2,3H22V21H2Z M4,5V19H20V5Z M5,16L9,11L12,14L15,10L19,16Z M7,7H10V10H7Z" />
+                  </Button>
+                  <Button Classes="quiet icon" Click="JoinClick" ToolTip.Tip="Ввести код приглашения"
+                          AutomationProperties.Name="Ввести код приглашения">
+                    <PathIcon Width="19" Height="19"
+                              Data="M1,6H23V19H1Z M3,8V17H21V8Z M5,10H7V12H5Z M9,10H11V12H9Z M13,10H15V12H13Z M17,10H19V12H17Z M7,14H17V15.5H7Z" />
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+
+              <WrapPanel x:Name="InviteButtons" ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Center" IsVisible="False">
+                <Button x:Name="SaveQrButton" Classes="primary" Click="SaveQrClick" Content="Сохранить QR" />
+                <Button Classes="outline" Click="CopyInviteClick" Content="Скопировать код" />
+                <Button Classes="quiet" Click="DisconnectClick" Content="Отменить" />
+              </WrapPanel>
+
+              <StackPanel x:Name="PeerButtons" Spacing="8" IsVisible="False">
+                <WrapPanel ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Center">
+                  <Button x:Name="SendButton" Classes="primary" Click="FileClick" Content="Выбрать файл" />
+                  <Button x:Name="PhotoButton" Classes="outline" Click="PhotoClick" Content="Фото" />
+                  <Button x:Name="LinkButton" Classes="outline" Click="LinkClick" Content="Ссылка" />
+                </WrapPanel>
+                <Border x:Name="DropArea" Classes="dropArea" IsVisible="False"
+                        MaxWidth="352" CornerRadius="20">
+                  <Grid>
+                    <Rectangle StrokeThickness="1" StrokeDashArray="5,4"
+                               RadiusX="20" RadiusY="20" IsHitTestVisible="False" />
+                    <TextBlock x:Name="DropHint" Text="Перетащите файл сюда" Classes="muted" FontSize="13"
+                               Margin="16,12" TextAlignment="Center" IsHitTestVisible="False" />
+                  </Grid>
+                </Border>
+                <Button Classes="quiet" Click="DisconnectClick" Content="Отключиться" HorizontalAlignment="Center" />
+              </StackPanel>
+            </StackPanel>
+
+            <Border x:Name="LinkPanel" Classes="paper" MaxWidth="460" IsVisible="False">
+              <StackPanel Spacing="12">
+                <TextBlock Classes="title" Text="Отправить ссылку" />
+                <TextBox x:Name="LinkInput" PlaceholderText="https://" AutomationProperties.Name="Адрес ссылки" />
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <Button Classes="primary" Click="SendLinkClick" Content="Отправить" />
+                  <Button Classes="quiet" Click="CancelLinkClick" Content="Отмена" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+
+            <Border x:Name="OfferPanel" Classes="paper" MaxWidth="460" IsVisible="False">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Входящая передача" Classes="muted" />
+                <TextBlock x:Name="OfferTitle" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock x:Name="OfferDetails" Classes="muted" />
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <Button Classes="primary" Click="AcceptClick" Content="Принять" />
+                  <Button Classes="quiet" Click="DeclineClick" Content="Отклонить" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+
+            <Border x:Name="ActivePanel" Classes="paper" MaxWidth="460" IsVisible="False">
+              <ItemsControl x:Name="ActiveRows">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="local:TransferRow">
+                    <StackPanel Spacing="8" Margin="0,3" IsVisible="{Binding ShowInList}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <Border Width="36" Height="36" Background="{StaticResource Soft}" CornerRadius="12">
+                          <TextBlock Text="{Binding Arrow}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" />
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Details}" Classes="muted" FontSize="12" />
+                        </StackPanel>
+                      </Grid>
+                      <ProgressBar Classes="transfer" Minimum="0" Maximum="100" Value="{Binding Percent}"
+                                   IsVisible="{Binding ShowProgress}" AutomationProperties.Name="Прогресс передачи" />
+                      <Button Classes="quiet" Click="CancelTransferClick" Content="Отменить"
+                              IsVisible="{Binding CanCancel}" HorizontalAlignment="Left" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+
+      <Grid Grid.Row="2" x:Name="Bottom" Margin="40,8,40,28" ColumnDefinitions="44,*,44">
+        <TextBlock Grid.Column="1" x:Name="Notice" Classes="muted" FontSize="13" TextAlignment="Center"
+                   VerticalAlignment="Center" IsVisible="False" AutomationProperties.LiveSetting="Polite" />
+        <Button Grid.Column="2" Classes="outline icon" Click="HistoryClick"
+                ToolTip.Tip="История передач" AutomationProperties.Name="История передач">
+          <PathIcon Width="20" Height="20"
+                    Data="M12,2A10,10 0 1 1 12,22A10,10 0 1 1 12,2Z M12,4A8,8 0 1 0 12,20A8,8 0 1 0 12,4Z M11,7H13V11.6L16,14L14.8,15.5L11,12.6Z" />
+        </Button>
+      </Grid>
+    </Grid>
+
+    <Border x:Name="Overlay" Background="#50000000" IsVisible="False" Padding="14">
+      <Border Classes="paper" MaxWidth="500" HorizontalAlignment="Stretch" VerticalAlignment="Center" Padding="22">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock x:Name="OverlayTitle" Classes="title" VerticalAlignment="Center" />
+            <Button x:Name="HistoryMenu" Grid.Column="1" Classes="quiet icon" Content="···"
+                    IsVisible="False" ToolTip.Tip="Действия с состоянием приложения"
+                    AutomationProperties.Name="Действия с состоянием приложения">
+              <Button.Flyout>
+                <MenuFlyout>
+                  <MenuItem Header="Сохранить состояние" Click="ExportClick" />
+                  <MenuItem Header="Загрузить состояние" Click="ImportClick" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+            <Button Grid.Column="2" Classes="quiet icon" Click="CloseOverlayClick"
+                    ToolTip.Tip="Закрыть" AutomationProperties.Name="Закрыть">
+              <PathIcon Width="15" Height="15" Data="M2,3.5L3.5,2L10,8.5L16.5,2L18,3.5L11.5,10L18,16.5L16.5,18L10,11.5L3.5,18L2,16.5L8.5,10Z" />
+            </Button>
+          </Grid>
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <Grid>
+              <StackPanel x:Name="JoinPanel" Spacing="14" IsVisible="False">
+                <TextBox x:Name="InviteInput" PlaceholderText="Код приглашения QR-моста"
+                         AutomationProperties.Name="Код приглашения QR-моста" />
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <Button x:Name="ManualConnectButton" Classes="primary" Click="ConnectClick" Content="Подключиться" />
+                  <Button Classes="quiet" Click="CloseOverlayClick" Content="Отмена" />
+                </WrapPanel>
+              </StackPanel>
+              <StackPanel x:Name="SettingsPanel" Spacing="14" IsVisible="False">
+                <StackPanel Spacing="7">
+                  <TextBlock Text="Имя устройства" FontWeight="Medium" />
+                  <TextBox x:Name="DeviceInput" MaxLength="48" AutomationProperties.Name="Имя устройства" />
+                </StackPanel>
+                <StackPanel x:Name="FolderPanel" Spacing="7">
+                  <TextBlock Text="Папка полученных файлов" FontWeight="Medium" />
+                  <TextBlock x:Name="FolderText" Classes="muted" FontSize="13" />
+                  <Button Classes="outline" Click="FolderClick" Content="Выбрать папку" />
+                </StackPanel>
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <Button Classes="primary" Click="SaveSettingsClick" Content="Применить" />
+                  <Button Classes="quiet" Click="CloseOverlayClick" Content="Отмена" />
+                </WrapPanel>
+              </StackPanel>
+              <StackPanel x:Name="HistoryPanel" Spacing="10" IsVisible="False">
+                <TextBlock x:Name="EmptyHistory" Classes="muted" Text="Передач пока нет." />
+                <ItemsControl x:Name="HistoryRows">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="local:TransferRow">
+                      <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,12">
+                        <StackPanel Spacing="7">
+                          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Border Background="{StaticResource Soft}" Width="34" Height="34" CornerRadius="11">
+                              <TextBlock Text="{Binding Arrow}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" />
+                            </Border>
+                            <StackPanel Grid.Column="1">
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                              <TextBlock Text="{Binding Details}" Classes="muted" FontSize="12" />
+                              <TextBlock Text="{Binding Date}" Classes="muted" FontSize="12" />
+                            </StackPanel>
+                          </Grid>
+                          <WrapPanel ItemSpacing="6" LineSpacing="6">
+                            <Button Classes="quiet" Click="SaveCopyClick" Content="Сохранить копию" IsVisible="{Binding CanSave}" />
+                            <Button Classes="quiet" Click="CopyLinkClick" Content="Копировать" IsVisible="{Binding CanOpenLink}" />
+                            <Button Classes="quiet" Click="OpenLinkClick" Content="Открыть" IsVisible="{Binding CanOpenLink}" />
+                          </WrapPanel>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <StackPanel x:Name="HelpPanel" Spacing="10" IsVisible="False">
+                <TextBlock Classes="muted" Text="Покажите QR на одном устройстве и отсканируйте его на втором. Также можно открыть изображение QR или вставить код приглашения." />
+                <TextBlock Classes="muted" Text="F1 — справка · Ctrl+O (⌘O) — выбрать файл · Ctrl+L (⌘L) — ссылка · Esc — закрыть панель." />
+                <TextBlock Text="Командная строка" FontWeight="SemiBold" />
+                <TextBlock Classes="muted" Text="QrMost.Cli --help&#10;QrMost.Cli host --folder ./received&#10;QrMost.Cli join &quot;КОД&quot; --file ./photo.jpg&#10;QrMost.Cli join &quot;КОД&quot; --link https://example.com" />
+              </StackPanel>
+            </Grid>
+          </ScrollViewer>
+          <TextBlock Grid.Row="2" x:Name="OverlayNotice" Classes="muted" IsVisible="False"
+                     AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

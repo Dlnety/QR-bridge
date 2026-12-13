@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="QrMost.Desktop.CameraWindow"
+        Title="Сканирование QR" Width="560" Height="525" MinWidth="360" MinHeight="390"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" CanResize="True">
+    <Grid Margin="20" RowDefinitions="Auto,*,Auto" RowSpacing="12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <ComboBox x:Name="Cameras" HorizontalAlignment="Stretch"
+                      PlaceholderText="Выберите камеру" AutomationProperties.Name="Камера"
+                      SelectionChanged="CameraChanged" />
+            <Button Grid.Column="1" Classes="quiet" Content="Закрыть" Click="CloseClick" />
+        </Grid>
+        <Border Grid.Row="1" Background="#111111" CornerRadius="18" ClipToBounds="True">
+            <Grid>
+                <Image x:Name="Preview" Stretch="Uniform" AutomationProperties.Name="Изображение с камеры" />
+                <Border x:Name="Guide" IsVisible="False" BorderBrush="#CCFFFFFF" BorderThickness="2"
+                        CornerRadius="18" Width="160" Height="160"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+            </Grid>
+        </Border>
+        <TextBlock Grid.Row="2" x:Name="Hint" Classes="muted" Text="Ищем камеры…"
+                   AutomationProperties.LiveSetting="Polite" />
+    </Grid>
+</Window>

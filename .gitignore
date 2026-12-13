@@ -1,0 +1,13 @@
+bin/
+obj/
+artifacts/
+.vs/
+.idea/
+TestResults/
+*.user
+*.apk
+*.aab
+*.ipa
+*.pfx
+*.keystore
+.DS_Store

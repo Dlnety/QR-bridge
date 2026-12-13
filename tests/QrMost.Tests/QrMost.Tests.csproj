@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/QrMost.Core/QrMost.Core.csproj" />
+    <ProjectReference Include="../../src/QrMost.App/QrMost.App.csproj" />
+    <PackageReference Include="MSTest" Version="4.5.3" />
+  </ItemGroup>
+</Project>

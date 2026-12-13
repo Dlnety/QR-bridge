@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <Version>1.2.1</Version>
+    <ApplicationIcon>../QrMost.App/Assets/icon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../QrMost.App/QrMost.App.csproj" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="FlashCap" Version="1.14.0" />
+    <Content Include="Licenses/FlashCap.txt" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

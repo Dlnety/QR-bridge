@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>ru</string>
+  <key>CFBundleDisplayName</key><string>QR-мост</string>
+  <key>CFBundleExecutable</key><string>QR-Most</string>
+  <key>CFBundleIconFile</key><string>QR-Most.icns</string>
+  <key>CFBundleIdentifier</key><string>org.qrmost.desktop</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>QR-мост</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.2.1</string>
+  <key>CFBundleVersion</key><string>6</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSCameraUsageDescription</key>
+  <string>Камера нужна для считывания QR-кода приглашения с экрана другого устройства.</string>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>QR-мост передаёт файлы и ссылки между устройствами в вашей локальной сети.</string>
+</dict>
+</plist>

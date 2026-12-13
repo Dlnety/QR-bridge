@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/QrMost.Core/QrMost.Core.csproj" />
+  <Project Path="src/QrMost.App/QrMost.App.csproj" />
+  <Project Path="src/QrMost.Android/QrMost.Android.csproj" />
+  <Project Path="src/QrMost.iOS/QrMost.iOS.csproj" />
+</Solution>
