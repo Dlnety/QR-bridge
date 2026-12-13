@@ -4,7 +4,7 @@
 
 Покажите QR-код на одном устройстве и отсканируйте его на другом. После подключения отправлять и принимать можно с любой стороны.
 
-**[Скачать QR-мост][latest]** · [Как пользоваться](#как-пользоваться) · [Собрать из исходников](BUILD.md)
+**[Скачать QR-мост][releases]** · [Как пользоваться](#как-пользоваться) · [Собрать из исходников](BUILD.md)
 
 ![QR-мост на Windows и Android во время отправки файла](docs/qr-most.png)
 
@@ -68,11 +68,10 @@ dotnet run --project src/QrMost.Cli -- history ./qr-most-state.json
 
 Шрифт Onest используется по лицензии [SIL Open Font License](src/QrMost.App/Assets/Fonts/Onest-OFL.txt).
 
-<!-- Перед публикацией замените YOUR-LOGIN/QR-Most на адрес своего репозитория в формате логин/репозиторий. -->
-[latest]: https://github.com/YOUR-LOGIN/QR-Most/releases/latest
-[windows]: https://github.com/YOUR-LOGIN/QR-Most/releases/download/v1.2.1/QR-Most-Windows-x64-1.2.1.zip
-[linux]: https://github.com/YOUR-LOGIN/QR-Most/releases/download/v1.2.1/QR-Most-Linux-x64-1.2.1.tar.gz
-[mac-arm]: https://github.com/YOUR-LOGIN/QR-Most/releases/download/v1.2.1/QR-Most-macOS-Apple-Silicon-1.2.1.zip
-[mac-intel]: https://github.com/YOUR-LOGIN/QR-Most/releases/download/v1.2.1/QR-Most-macOS-Intel-1.2.1.zip
-[android]: https://github.com/YOUR-LOGIN/QR-Most/releases/download/v1.2.1/QR-Most-Android-ARM64-1.2.1.apk
-[issues]: https://github.com/YOUR-LOGIN/QR-Most/issues
+[releases]: https://github.com/Dlnety/QR-bridge/releases
+[windows]: https://github.com/Dlnety/QR-bridge/releases/download/v1.2.1/QR-Most-Windows-x64-1.2.1.zip
+[linux]: https://github.com/Dlnety/QR-bridge/releases/download/v1.2.1/QR-Most-Linux-x64-1.2.1.tar.gz
+[mac-arm]: https://github.com/Dlnety/QR-bridge/releases/download/v1.2.1/QR-Most-macOS-Apple-Silicon-1.2.1.zip
+[mac-intel]: https://github.com/Dlnety/QR-bridge/releases/download/v1.2.1/QR-Most-macOS-Intel-1.2.1.zip
+[android]: https://github.com/Dlnety/QR-bridge/releases/download/v1.2.1/QR-Most-Android-ARM64-1.2.1.apk
+[issues]: https://github.com/Dlnety/QR-bridge/issues
