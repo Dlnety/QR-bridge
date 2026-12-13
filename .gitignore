@@ -11,3 +11,10 @@ TestResults/
 *.pfx
 *.keystore
 .DS_Store
+
+# Windows publish files accidentally copied to the repository root
+/*.dll
+/QR-Most.exe
+/createdump.exe
+/QrMost.Desktop.deps.json
+/QrMost.Desktop.runtimeconfig.json
