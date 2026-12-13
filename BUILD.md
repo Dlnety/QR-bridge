@@ -1,6 +1,8 @@
-# Сборка QR-моста 1.2.1
+# Сборка QR-моста 1.0.0
 
-Распакуй архив исходников и открой папку `QR-Most` в VS Code или файл `QR-Most.slnx` в Visual Studio 2026. Команды ниже запускаются из папки, где лежит `QR-Most.slnx`. Для сборки установи [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+Публичный выпуск использует тег `v1.0.0`. В метаданных проектов указана версия сборки `1.2.1`.
+
+Распакуйте архив исходников и откройте папку `QR-Most` в VS Code или файл `QR-Most.slnx` в Visual Studio 2026. Команды ниже запускаются из папки, где лежит `QR-Most.slnx`. Для сборки установите [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
 
 ## Как изменить код и проверить изменения
 
@@ -22,7 +24,7 @@ dotnet publish src/QrMost.Desktop -c Release -r linux-x64 --self-contained true 
 tar -C artifacts -czf artifacts/QR-Most-Linux-x64.tar.gz linux-x64
 ```
 
-Папка `artifacts/linux-x64` содержит приложение и его библиотеки. Для запуска используется графическая сессия X11 или Wayland с XWayland. В Debian и Ubuntu при отсутствии системных библиотек установи их командой `sudo apt install libx11-6 libice6 libsm6 libfontconfig1`. [Руководство Avalonia по Linux](https://docs.avaloniaui.net/docs/platform-specific-guides/linux)
+Папка `artifacts/linux-x64` содержит приложение и его библиотеки. Для запуска используется графическая сессия X11 или Wayland с XWayland. В Debian и Ubuntu при отсутствии системных библиотек установите их командой `sudo apt install libx11-6 libice6 libsm6 libfontconfig1`. [Руководство Avalonia по Linux](https://docs.avaloniaui.net/docs/platform-specific-guides/linux)
 
 ## Windows x64
 
@@ -32,11 +34,11 @@ dotnet publish src/QrMost.Desktop -c Release -r win-x64 --self-contained true -o
 Compress-Archive -Path artifacts/win-x64 -DestinationPath artifacts/QR-Most-Windows-x64.zip -Force
 ```
 
-Для переноса на другой компьютер скопируй или заархивируй папку `artifacts/win-x64` целиком. Сборки Windows, Linux и macOS, сделанные этими командами, уже включают среду выполнения .NET. [Команда dotnet publish](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-publish)
+Для переноса на другой компьютер скопируйте или заархивируйте папку `artifacts/win-x64` целиком. Сборки Windows, Linux и macOS, сделанные этими командами, уже включают среду выполнения .NET. [Команда dotnet publish](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-publish)
 
 ## macOS
 
-На Mac с M-серией используй `osx-arm64`, на Mac с процессором Intel — `osx-x64`. Следующие команды в Terminal создают `QR-Most.app` и ZIP-архив. Измени первую строку для Intel. [Список идентификаторов .NET](https://learn.microsoft.com/en-us/dotnet/core/rid-catalog)
+На Mac с M-серией используйте `osx-arm64`, на Mac с процессором Intel — `osx-x64`. Следующие команды в Terminal создают `QR-Most.app` и ZIP-архив. Измените первую строку для Intel. [Список идентификаторов .NET](https://learn.microsoft.com/en-us/dotnet/core/rid-catalog)
 
 ```bash
 RID=osx-arm64
@@ -56,11 +58,11 @@ codesign --verify --deep --strict "$APP"
 ditto -c -k --keepParent "$APP" "artifacts/QR-Most-$RID.zip"
 ```
 
-Команда `codesign --sign -` создаёт локальную подпись. Готовые архивы 1.2.1 также подписаны локально. Для распространения с обычным прохождением Gatekeeper используется подпись Developer ID и нотариализация. [Подпись macOS](https://developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac/) · [Нотариализация](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
+Команда `codesign --sign -` создаёт локальную подпись. Архивы релиза `v1.0.0` также имеют локальную подпись. Для распространения с обычным прохождением Gatekeeper используется подпись Developer ID и нотариализация. [Подпись macOS](https://developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac/) · [Нотариализация](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 
 ## Android ARM64
 
-Пример для PowerShell на Windows. Установи рабочую нагрузку Android. Если Android SDK с API 36 и JDK 21 уже установлены, укажи их пути в первых двух строках. Для чистой установки задай свои папки и выполни последнюю команду, если принимаешь условия Android SDK. [Установка зависимостей .NET for Android](https://learn.microsoft.com/en-us/dotnet/android/getting-started/installation/dependencies)
+Пример для PowerShell на Windows. Установите рабочую нагрузку Android. Если Android SDK с API 36 и JDK 21 уже установлены, укажите их пути в первых двух строках. Для чистой установки укажите папки и выполните последнюю команду, если принимаете условия Android SDK. [Установка зависимостей .NET for Android](https://learn.microsoft.com/en-us/dotnet/android/getting-started/installation/dependencies)
 
 ```powershell
 $androidSdk = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
@@ -69,18 +71,18 @@ dotnet workload install android
 dotnet build src/QrMost.Android -t:InstallAndroidDependencies -f net10.0-android36.0 "-p:AndroidSdkDirectory=$androidSdk" "-p:JavaSdkDirectory=$jdk" -p:AcceptAndroidSDKLicenses=True
 ```
 
-В том же PowerShell собери APK. Идентификатор `org.qrmost.localbuild` позволяет поставить эту сборку рядом с готовым QR-мостом.
+В том же PowerShell соберите APK. Идентификатор `org.qrmost.localbuild` позволяет поставить эту сборку рядом с готовым QR-мостом.
 
 ```powershell
 dotnet publish src/QrMost.Android -f net10.0-android36.0 -c Release -p:RuntimeIdentifier=android-arm64 -p:ApplicationId=org.qrmost.localbuild -p:AndroidPackageFormats=apk -p:RunAOTCompilation=false "-p:AndroidSdkDirectory=$androidSdk" "-p:JavaSdkDirectory=$jdk" -o artifacts/android
 Get-ChildItem artifacts/android -Filter '*-Signed.apk'
 ```
 
-Для установки используй `artifacts/android/org.qrmost.localbuild-Signed.apk`. Эта команда использует отладочный ключ .NET для Android. Для собственных релизов можно создать постоянный ключ и задать его при сборке. Android требует ту же подпись при обновлении приложения с тем же идентификатором. [Подпись APK](https://learn.microsoft.com/en-us/dotnet/maui/android/deployment/publish-cli?view=net-maui-10.0)
+Для установки используйте `artifacts/android/org.qrmost.localbuild-Signed.apk`. Эта команда использует отладочный ключ .NET для Android. Для собственных релизов можно создать постоянный ключ и задать его при сборке. Android требует ту же подпись при обновлении приложения с тем же идентификатором. [Подпись APK](https://learn.microsoft.com/en-us/dotnet/maui/android/deployment/publish-cli?view=net-maui-10.0)
 
 ## iPhone
 
-Для сборки нужен Mac с Xcode, совместимым с установленной рабочей нагрузкой .NET iOS. Открой Xcode, войди в свою учётную запись Apple и подготовь сертификат разработки и профиль для нужного iPhone. Идентификатор приложения в команде должен совпадать с профилем. Для личного тестирования на своём устройстве Apple поддерживает подпись через Personal Team в Xcode. [Тестирование на своём устройстве](https://developer.apple.com/help/account/basics/about-your-developer-account) · [Подготовка физического iPhone](https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices)
+Для сборки нужен Mac с Xcode, совместимым с установленной рабочей нагрузкой .NET iOS. Откройте Xcode, войдите в свою учётную запись Apple и подготовьте сертификат разработки и профиль для нужного iPhone. Идентификатор приложения в команде должен совпадать с профилем. Для личного тестирования на своём устройстве Apple поддерживает подпись через Personal Team в Xcode. [Тестирование на своём устройстве](https://developer.apple.com/help/account/basics/about-your-developer-account) · [Подготовка физического iPhone](https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices)
 
 ```bash
 dotnet workload install ios
@@ -91,14 +93,14 @@ dotnet build src/QrMost.iOS -f net10.0-ios -c Release \
   -p:RuntimeIdentifier=ios-arm64 \
   -p:BuildIpa=true \
   -p:ApplicationId=org.example.qrmost \
-  -p:CodesignKey="Apple Development: Твоё имя (TEAMID)" \
-  -p:CodesignProvision="Имя или UUID твоего профиля" \
+  -p:CodesignKey="Apple Development: Имя владельца сертификата (TEAMID)" \
+  -p:CodesignProvision="Имя или UUID профиля подписи" \
   -p:IpaPackagePath="$PWD/artifacts/ios/QR-Most.ipa"
 ```
 
-Замени пример идентификатора, ключ и профиль своими значениями. После успешной сборки файл появится в `artifacts/ios/QR-Most.ipa`. Собранный с профилем разработки пакет подходит для устройств, включённых в этот профиль. [Параметры сборки .NET iOS](https://learn.microsoft.com/en-us/dotnet/ios/building-apps/build-properties)
+Подставьте идентификатор приложения, ключ и профиль подписи. После успешной сборки файл появится в `artifacts/ios/QR-Most.ipa`. Собранный с профилем разработки пакет подходит для устройств, включённых в этот профиль. [Параметры сборки .NET iOS](https://learn.microsoft.com/en-us/dotnet/ios/building-apps/build-properties)
 
-Для симулятора на Apple Silicon используй команду ниже. Для Intel замени идентификатор на `iossimulator-x64`.
+Для симулятора на Apple Silicon используйте команду ниже. Для Intel замените идентификатор на `iossimulator-x64`.
 
 ```bash
 dotnet build src/QrMost.iOS -f net10.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64
