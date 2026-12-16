@@ -6,11 +6,15 @@ namespace QrMost.Core;
 
 internal enum FrameType : byte
 {
-    Hello = 1, Ready, Offer, Accept, Decline, Data, Finish, Saved, Cancel, Cancelled, Fail
+    Hello = 1, Ready, Offer, Accept, Decline, Data, Finish, Saved, Cancel, Cancelled, Fail, Drawing, DrawingInk
 }
 
 internal sealed record Message(Guid Id = default, TransferKind Kind = TransferKind.File,
-    string? Name = null, long Size = 0, string? Token = null, DeviceKind Device = DeviceKind.Unknown);
+    string? Name = null, long Size = 0, string? Token = null, DeviceKind Device = DeviceKind.Unknown,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Text = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Drawing = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool DrawingZoom = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool DrawingPalette = false);
 
 internal static class Wire
 {
@@ -34,7 +38,13 @@ internal static class Wire
         await stream.ReadExactlyAsync(header, stop);
         var type = (FrameType)header[0];
         int size = BinaryPrimitives.ReadInt32BigEndian(header.AsSpan(1));
-        int limit = type == FrameType.Data ? BlockSize : 16 * 1024;
+        int limit = type switch
+        {
+            FrameType.Data => BlockSize,
+            FrameType.Drawing => DrawingPacket.MaxSize,
+            FrameType.DrawingInk => DrawingPacket.MaxInkSize,
+            _ => 16 * 1024
+        };
         if (!Enum.IsDefined(type) || size <= 0 || size > limit)
             throw new InvalidDataException("Неизвестный пакет.");
 

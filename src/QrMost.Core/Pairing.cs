@@ -48,7 +48,7 @@ public sealed class PairingHost : IDisposable
     }
 
     public async Task<BridgeConnection> WaitAsync(string name, string folder, CancellationToken stop = default,
-        DeviceKind device = DeviceKind.Unknown)
+        DeviceKind device = DeviceKind.Unknown, bool drawing = true)
     {
         if (Interlocked.Exchange(ref started, 1) != 0)
             throw new InvalidOperationException("Для нового подключения создайте новый QR-код.");
@@ -90,8 +90,11 @@ public sealed class PairingHost : IDisposable
                         continue;
 
                     string peer = PairingClient.CheckName(hello.Name);
-                    await Wire.WriteAsync(ssl, FrameType.Ready, new Message(Name: PairingClient.CheckName(name), Device: device), attempt.Token);
-                    var connection = new BridgeConnection(client, ssl, peer, folder, hello.Device);
+                    await Wire.WriteAsync(ssl, FrameType.Ready,
+                        new Message(Name: PairingClient.CheckName(name), Device: device, Text: true,
+                            Drawing: drawing, DrawingZoom: drawing, DrawingPalette: drawing), attempt.Token);
+                    var connection = new BridgeConnection(client, ssl, peer, folder, hello.Device,
+                        hello.Text, drawing && hello.Drawing, hello.DrawingZoom, hello.DrawingPalette, isHost: true);
                     connected = true;
                     return connection;
                 }
@@ -130,7 +133,7 @@ public sealed class PairingHost : IDisposable
 public static class PairingClient
 {
     public static async Task<BridgeConnection> ConnectAsync(string text, string name, string folder,
-        CancellationToken stop = default, DeviceKind device = DeviceKind.Unknown)
+        CancellationToken stop = default, DeviceKind device = DeviceKind.Unknown, bool drawing = true)
     {
         if (!Invitation.TryRead(text, out var invite))
             throw new ArgumentException("Это не QR-код QR-моста.", nameof(text));
@@ -154,13 +157,15 @@ public static class PairingClient
             }, timeout.Token);
 
             await Wire.WriteAsync(ssl, FrameType.Hello,
-                new Message(Name: CheckName(name), Token: invite.Token, Device: device), timeout.Token);
+                new Message(Name: CheckName(name), Token: invite.Token, Device: device, Text: true,
+                    Drawing: drawing, DrawingZoom: drawing, DrawingPalette: drawing), timeout.Token);
             var (type, data) = await Wire.ReadAsync(ssl, timeout.Token);
             if (type != FrameType.Ready)
                 throw new InvalidDataException("Приглашение не принято.");
 
             Message ready = Wire.ReadMessage(data);
-            return new BridgeConnection(client, ssl, CheckName(ready.Name), folder, ready.Device);
+            return new BridgeConnection(client, ssl, CheckName(ready.Name), folder, ready.Device,
+                ready.Text, drawing && ready.Drawing, ready.DrawingZoom, ready.DrawingPalette, isHost: false);
         }
         catch (OperationCanceledException) when (!stop.IsCancellationRequested)
         {

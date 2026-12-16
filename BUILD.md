@@ -1,6 +1,4 @@
-# Сборка QR-моста 1.0.0
-
-Публичный выпуск использует тег `v1.0.0`. В метаданных проектов указана версия сборки `1.2.1`.
+# Сборка QR-моста 1.5.0
 
 Распакуйте архив исходников и откройте папку `QR-Most` в VS Code или файл `QR-Most.slnx` в Visual Studio 2026. Команды ниже запускаются из папки, где лежит `QR-Most.slnx`. Для сборки установите [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
 
@@ -36,6 +34,16 @@ Compress-Archive -Path artifacts/win-x64 -DestinationPath artifacts/QR-Most-Wind
 
 Для переноса на другой компьютер скопируйте или заархивируйте папку `artifacts/win-x64` целиком. Сборки Windows, Linux и macOS, сделанные этими командами, уже включают среду выполнения .NET. [Команда dotnet publish](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-publish)
 
+### Установщик Windows
+
+После публикации в `artifacts/win-x64` запустите компилятор Inno Setup. Если Inno Setup установлен в другую папку, замените путь к `ISCC.exe`. [Скачать Inno Setup 6](https://jrsoftware.org/inno-setup/downloads)
+
+```powershell
+& 'C:/Program Files (x86)/Inno Setup 6/ISCC.exe' 'packaging/windows/QR-Most.iss'
+```
+
+Файл `QR-Most-Windows-x64-Setup-1.5.0.exe` появится в папке `artifacts`. Установщик размещает приложение в папке текущего пользователя, добавляет ярлык в меню «Пуск» и пункт удаления в настройках Windows. При удалении сохраняются файлы, настройки и история пользователя.
+
 ## macOS
 
 На Mac с M-серией используйте `osx-arm64`, на Mac с процессором Intel — `osx-x64`. Следующие команды в Terminal создают `QR-Most.app` и ZIP-архив. Измените первую строку для Intel. [Список идентификаторов .NET](https://learn.microsoft.com/en-us/dotnet/core/rid-catalog)
@@ -58,7 +66,7 @@ codesign --verify --deep --strict "$APP"
 ditto -c -k --keepParent "$APP" "artifacts/QR-Most-$RID.zip"
 ```
 
-Команда `codesign --sign -` создаёт локальную подпись. Архивы релиза `v1.0.0` также имеют локальную подпись. Для распространения с обычным прохождением Gatekeeper используется подпись Developer ID и нотариализация. [Подпись macOS](https://developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac/) · [Нотариализация](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
+Команда `codesign --sign -` создаёт локальную подпись. Для распространения с обычным прохождением Gatekeeper используется подпись Developer ID и нотариализация. [Подпись macOS](https://developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac/) · [Нотариализация](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 
 ## Android ARM64
 

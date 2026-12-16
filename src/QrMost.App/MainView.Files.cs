@@ -1,3 +1,4 @@
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -173,8 +174,30 @@ public sealed partial class MainView
         fileId = null;
     }
 
-    private void LinkClick(object? sender, RoutedEventArgs args)
+    private bool writingText;
+    private bool returnToHistory;
+
+    private void LinkClick(object? sender, RoutedEventArgs args) => OpenMessageEditor(text: false);
+
+    private void TextClick(object? sender, RoutedEventArgs args)
     {
+        if (connection is { SupportsText: true })
+            OpenMessageEditor(text: true);
+        else
+            Say("Обновите QR-мост на втором устройстве.");
+    }
+
+    private void OpenMessageEditor(bool text)
+    {
+        if (!LinkPanel.IsVisible || writingText != text)
+            LinkInput.Text = "";
+        writingText = text;
+        MessageTitle.Text = text ? "Отправить текст" : "Отправить ссылку";
+        LinkInput.PlaceholderText = text ? "Введите сообщение" : "https://";
+        LinkInput.AcceptsReturn = text;
+        LinkInput.TextWrapping = text ? Avalonia.Media.TextWrapping.Wrap : Avalonia.Media.TextWrapping.NoWrap;
+        LinkInput.MinHeight = text ? 96 : 44;
+        AutomationProperties.SetName(LinkInput, text ? "Текст сообщения" : "Адрес ссылки");
         LinkPanel.IsVisible = true;
         LinkInput.Focus();
         LinkPanel.BringIntoView();
@@ -185,16 +208,22 @@ public sealed partial class MainView
 
     private async void SendLinkClick(object? sender, RoutedEventArgs args)
     {
-        if (connection is not { } current || !LinkButton.IsEnabled)
+        if (connection is not { } current || !LinkButton.IsEnabled || sender is not Button button)
             return;
+        button.IsEnabled = false;
         try
         {
-            await current.SendLinkAsync(LinkInput.Text ?? "");
+            string value = LinkInput.Text ?? "";
+            if (writingText)
+                await current.SendTextAsync(value);
+            else
+                await current.SendLinkAsync(value);
             LinkInput.Text = "";
             LinkPanel.IsVisible = false;
             Say(null);
         }
         catch (Exception error) { Say(Describe(error)); }
+        finally { button.IsEnabled = true; }
     }
 
     private async void AcceptClick(object? sender, RoutedEventArgs args)
@@ -227,18 +256,26 @@ public sealed partial class MainView
             await TransferActionAsync(() => CopyAsync(row.Name, "Ссылка скопирована."));
     }
 
+    private void ReadTextClick(object? sender, RoutedEventArgs args)
+    {
+        if (sender is Button { DataContext: TransferRow { CanReadText: true } row })
+            ShowText(row.Item.Name, fromHistory: true);
+    }
+
+    private void ShowText(string text, bool fromHistory)
+    {
+        returnToHistory = fromHistory;
+        ReadText.Text = text;
+        ShowOverlay(ReadTextPanel, "Текстовое сообщение");
+    }
+
+    private async void CopyTextClick(object? sender, RoutedEventArgs args) =>
+        await TransferActionAsync(() => CopyAsync(ReadText.Text ?? "", "Текст скопирован."));
+
     private async void OpenLinkClick(object? sender, RoutedEventArgs args)
     {
-        if (sender is Button { DataContext: TransferRow { CanOpenLink: true } row }
-            && Uri.TryCreate(row.Name, UriKind.Absolute, out var uri)
-            && uri.Scheme is "http" or "https" && Top?.Launcher is { } launcher)
-        {
-            await TransferActionAsync(async () =>
-            {
-                if (!await launcher.LaunchUriAsync(uri))
-                    Say("Не удалось открыть ссылку.");
-            });
-        }
+        if (sender is Button { DataContext: TransferRow { CanOpenLink: true } row })
+            await TransferActionAsync(() => OpenTransferAsync(row.Item, fromHistory: true));
     }
 
     private async void SaveCopyClick(object? sender, RoutedEventArgs args)

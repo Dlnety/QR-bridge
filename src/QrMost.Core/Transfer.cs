@@ -1,6 +1,6 @@
 namespace QrMost.Core;
 
-public enum TransferKind { File, Link }
+public enum TransferKind { File, Link, Text }
 
 public enum TransferStatus
 {

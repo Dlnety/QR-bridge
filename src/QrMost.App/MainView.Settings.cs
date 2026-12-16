@@ -31,6 +31,8 @@ public sealed partial class MainView
         HelpPanel.IsVisible = panel == HelpPanel;
         JoinPanel.IsVisible = panel == JoinPanel;
         HistoryPanel.IsVisible = HistoryMenu.IsVisible = panel == HistoryPanel;
+        ReadTextPanel.IsVisible = panel == ReadTextPanel;
+        DrawingPanel.IsVisible = panel == DrawingPanel;
         OverlayNotice.IsVisible = false;
         MainSurface.IsEnabled = false;
         Overlay.IsVisible = true;
@@ -40,14 +42,26 @@ public sealed partial class MainView
     {
         if (JoinPanel.IsVisible)
             pairing?.Cancel();
+        if (ReadTextPanel.IsVisible && returnToHistory)
+        {
+            HistoryClick(sender, args);
+            return;
+        }
         HideOverlay();
     }
 
     private void HideOverlay()
     {
+        DrawingPad.ReleasePointer();
         JoinPanel.IsVisible = false;
+        ReadTextPanel.IsVisible = DrawingPanel.IsVisible = false;
         Overlay.IsVisible = false;
         MainSurface.IsEnabled = true;
+        if (showReceiptOnClose && ReceivedBubble.IsVisible)
+        {
+            showReceiptOnClose = false;
+            MainScroll.ScrollToHome();
+        }
     }
 
     private async void FolderClick(object? sender, RoutedEventArgs args)

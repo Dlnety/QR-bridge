@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <Version>1.2.1</Version>
     <ApplicationIcon>../QrMost.App/Assets/icon.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>

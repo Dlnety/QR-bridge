@@ -21,7 +21,25 @@ public sealed class MainActivity : AvaloniaMainActivity
             QrMost.App.App.ScanCamera = ScanAsync;
         QrMost.App.App.FindAddresses = LocalAddresses.Find;
         QrMost.App.App.SaveQrImage = SaveQrAsync;
+        QrMost.App.App.OpenReceivedFile = OpenReceived;
         base.OnCreate(state);
+    }
+
+    private bool OpenReceived(string path)
+    {
+        using var file = new Java.IO.File(path);
+        using var uri = AndroidX.Core.Content.FileProvider.GetUriForFile(this, ReceivedFileProvider.Authority, file);
+        string extension = Path.GetExtension(path).TrimStart('.').ToLowerInvariant();
+        string mime = global::Android.Webkit.MimeTypeMap.Singleton?.GetMimeTypeFromExtension(extension) ?? "application/octet-stream";
+        using var intent = new Intent(Intent.ActionView);
+        intent.SetDataAndType(uri, mime);
+        intent.AddFlags(ActivityFlags.GrantReadUriPermission);
+        try
+        {
+            StartActivity(intent);
+            return true;
+        }
+        catch (ActivityNotFoundException) { return false; }
     }
 
     private Task<string?> ScanAsync()
@@ -102,6 +120,8 @@ public sealed class MainActivity : AvaloniaMainActivity
             QrMost.App.App.SaveQrImage = null;
         if (QrMost.App.App.ScanCamera == ScanAsync)
             QrMost.App.App.ScanCamera = null;
+        if (QrMost.App.App.OpenReceivedFile == OpenReceived)
+            QrMost.App.App.OpenReceivedFile = null;
         base.OnDestroy();
     }
 }

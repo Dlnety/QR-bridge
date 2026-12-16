@@ -19,15 +19,28 @@
         </Button>
       </Grid>
 
-      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+      <ScrollViewer Grid.Row="1" x:Name="MainScroll" HorizontalScrollBarVisibility="Disabled">
         <Grid x:Name="HeroCard" Background="Transparent">
           <StackPanel x:Name="PageBody" MaxWidth="720" Margin="20,12,20,20"
                       VerticalAlignment="Center" Spacing="20">
             <StackPanel Spacing="22">
-              <Grid>
-                <local:DeviceScene x:Name="DeviceArt" Height="260" MaxWidth="640" IsHitTestVisible="False"
+              <Grid RowDefinitions="Auto,Auto">
+                <StackPanel x:Name="ReceivedBubble" IsVisible="False" HorizontalAlignment="Center" ZIndex="1"
+                            SizeChanged="ReceivedBubbleSizeChanged">
+                  <Button x:Name="OpenReceivedButton" Classes="primary" Click="OpenReceivedClick"
+                          MaxWidth="190" Cursor="Hand">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                      <PathIcon Width="17" Height="17"
+                                Data="M5,2H14L19,7V22H5Z M7,4V20H17V8H13V4Z M9,12H15V14H9Z M9,16H15V18H9Z" />
+                      <TextBlock x:Name="ReceivedName" Grid.Column="1" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                  </Button>
+                  <Path Width="14" Height="7" Data="M0,0L7,7L14,0Z" Fill="{StaticResource Accent}"
+                        HorizontalAlignment="Center" IsHitTestVisible="False" />
+                </StackPanel>
+                <local:DeviceScene Grid.Row="1" x:Name="DeviceArt" Height="260" MaxWidth="640" IsHitTestVisible="False"
                                    SizeChanged="MoveHandTarget" AutomationProperties.Name="Устройства" />
-                <Border x:Name="HandTarget" Classes="handTarget" IsVisible="False"
+                <Border Grid.Row="1" x:Name="HandTarget" Classes="handTarget" IsVisible="False"
                         Width="48" Height="48" CornerRadius="24" HorizontalAlignment="Center"
                         VerticalAlignment="Center" Cursor="Hand" DoubleTapped="HandsDoubleTapped"
                         ToolTip.Tip="Нажмите дважды, чтобы отключиться"
@@ -41,6 +54,8 @@
               </StackPanel>
 
               <TextBlock x:Name="HeroTitle" Text="Подключите устройство" FontSize="38" FontWeight="SemiBold"
+                         TextWrapping="Wrap" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+              <TextBlock x:Name="SentReceipt" IsVisible="False" FontWeight="SemiBold"
                          TextWrapping="Wrap" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
 
               <StackPanel x:Name="StartButtons" Spacing="12">
@@ -73,6 +88,8 @@
                   <Button x:Name="SendButton" Classes="primary" Click="FileClick" Content="Выбрать файл" />
                   <Button x:Name="PhotoButton" Classes="outline" Click="PhotoClick" Content="Фото" />
                   <Button x:Name="LinkButton" Classes="outline" Click="LinkClick" Content="Ссылка" />
+                  <Button x:Name="TextButton" Classes="outline" Click="TextClick" Content="Текст" />
+                  <Button x:Name="DrawingButton" Classes="outline" Click="DrawingClick" Content="Рисование" />
                 </WrapPanel>
                 <Border x:Name="DropArea" Classes="dropArea" IsVisible="False"
                         MaxWidth="352" CornerRadius="20">
@@ -89,8 +106,8 @@
 
             <Border x:Name="LinkPanel" Classes="paper" MaxWidth="460" IsVisible="False">
               <StackPanel Spacing="12">
-                <TextBlock Classes="title" Text="Отправить ссылку" />
-                <TextBox x:Name="LinkInput" PlaceholderText="https://" AutomationProperties.Name="Адрес ссылки" />
+                <TextBlock x:Name="MessageTitle" Classes="title" />
+                <TextBox x:Name="LinkInput" MaxLength="2000" MaxHeight="220" />
                 <WrapPanel ItemSpacing="8" LineSpacing="8">
                   <Button Classes="primary" Click="SendLinkClick" Content="Отправить" />
                   <Button Classes="quiet" Click="CancelLinkClick" Content="Отмена" />
@@ -214,6 +231,7 @@
                             <Button Classes="quiet" Click="SaveCopyClick" Content="Сохранить копию" IsVisible="{Binding CanSave}" />
                             <Button Classes="quiet" Click="CopyLinkClick" Content="Копировать" IsVisible="{Binding CanOpenLink}" />
                             <Button Classes="quiet" Click="OpenLinkClick" Content="Открыть" IsVisible="{Binding CanOpenLink}" />
+                            <Button Classes="quiet" Click="ReadTextClick" Content="Читать" IsVisible="{Binding CanReadText}" />
                           </WrapPanel>
                         </StackPanel>
                       </Border>
@@ -221,14 +239,43 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </StackPanel>
+              <StackPanel x:Name="ReadTextPanel" Spacing="10" IsVisible="False">
+                <SelectableTextBlock x:Name="ReadText" TextWrapping="Wrap" />
+                <Button Classes="outline" Click="CopyTextClick" Content="Копировать" />
+              </StackPanel>
               <StackPanel x:Name="HelpPanel" Spacing="10" IsVisible="False">
                 <TextBlock Classes="muted" Text="Покажите QR на одном устройстве и отсканируйте его на втором. Также можно открыть изображение QR или вставить код приглашения." />
+                <TextBlock Classes="muted" Text="После подключения откройте «Рисование». Кнопки + и − меняют масштаб на обоих устройствах. Для отправки сообщения выберите «Текст»." />
                 <TextBlock Classes="muted" Text="F1 — справка · Ctrl+O (⌘O) — выбрать файл · Ctrl+L (⌘L) — ссылка · Esc — закрыть панель." />
                 <TextBlock Text="Командная строка" FontWeight="SemiBold" />
                 <TextBlock Classes="muted" Text="QrMost.Cli --help&#10;QrMost.Cli host --folder ./received&#10;QrMost.Cli join &quot;КОД&quot; --file ./photo.jpg&#10;QrMost.Cli join &quot;КОД&quot; --link https://example.com" />
               </StackPanel>
             </Grid>
           </ScrollViewer>
+          <Grid Grid.Row="1" x:Name="DrawingPanel" IsVisible="False" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+            <local:DrawingView x:Name="DrawingPad" Cursor="Cross" HorizontalAlignment="Center"
+                               AutomationProperties.Name="Полотно для совместного рисования" />
+            <WrapPanel Grid.Row="1" x:Name="DrawingInkTools" IsVisible="False" ItemSpacing="12" LineSpacing="4"
+                       HorizontalAlignment="Center" AutomationProperties.Name="Палитра кисти">
+              <StackPanel x:Name="DrawingColors" Orientation="Horizontal" Spacing="2" />
+              <StackPanel x:Name="DrawingWidths" Orientation="Horizontal" Spacing="2" />
+            </WrapPanel>
+            <WrapPanel Grid.Row="2" ItemSpacing="6" LineSpacing="6" HorizontalAlignment="Center">
+              <StackPanel x:Name="DrawingZoomTools" Orientation="Horizontal" Spacing="6" IsVisible="False">
+                <Button x:Name="ZoomOutButton" Classes="outline icon" Click="ZoomOutClick" Content="−"
+                        ToolTip.Tip="Отдалить" AutomationProperties.Name="Отдалить" />
+                <Button x:Name="ZoomResetButton" Classes="quiet" Click="ZoomResetClick" Content="100%"
+                        ToolTip.Tip="Сбросить масштаб" AutomationProperties.Name="Сбросить масштаб" />
+                <Button x:Name="ZoomInButton" Classes="outline icon" Click="ZoomInClick" Content="+"
+                        ToolTip.Tip="Приблизить" AutomationProperties.Name="Приблизить" />
+                <Button x:Name="MoveDrawingButton" Classes="outline icon" Click="MoveDrawingClick"
+                        ToolTip.Tip="Перемещение полотна" AutomationProperties.Name="Перемещение полотна">
+                  <PathIcon Width="18" Height="18" Data="M11,2L8,5H10V10H5V8L2,11L5,14V12H10V17H8L11,20L14,17H12V12H17V14L20,11L17,8V10H12V5H14Z" />
+                </Button>
+              </StackPanel>
+              <Button Classes="outline" Click="ClearDrawingClick" Content="Очистить" />
+            </WrapPanel>
+          </Grid>
           <TextBlock Grid.Row="2" x:Name="OverlayNotice" Classes="muted" IsVisible="False"
                      AutomationProperties.LiveSetting="Polite" />
         </Grid>

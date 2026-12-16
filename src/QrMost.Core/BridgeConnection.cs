@@ -3,7 +3,7 @@ using System.Net.Sockets;
 
 namespace QrMost.Core;
 
-public sealed class BridgeConnection : IAsyncDisposable
+public sealed partial class BridgeConnection : IAsyncDisposable
 {
     private sealed class Job(Transfer transfer)
     {
@@ -25,17 +25,27 @@ public sealed class BridgeConnection : IAsyncDisposable
     private Job? receiving;
     private int started;
 
-    internal BridgeConnection(TcpClient client, SslStream stream, string peerName, string folder, DeviceKind peerDevice)
+    internal BridgeConnection(TcpClient client, SslStream stream, string peerName, string folder, DeviceKind peerDevice,
+        bool supportsText, bool supportsDrawing, bool supportsDrawingZoom, bool supportsDrawingPalette, bool isHost)
     {
         this.client = client;
         this.stream = stream;
         this.folder = folder;
         PeerName = peerName;
         PeerDevice = Enum.IsDefined(peerDevice) ? peerDevice : DeviceKind.Unknown;
+        SupportsText = supportsText;
+        SupportsDrawing = supportsDrawing;
+        SupportsDrawingZoom = supportsDrawing && supportsDrawingZoom;
+        SupportsDrawingPalette = supportsDrawing && supportsDrawingPalette;
+        this.isHost = isHost;
     }
 
     public string PeerName { get; }
     public DeviceKind PeerDevice { get; }
+    public bool SupportsText { get; }
+    public bool SupportsDrawing { get; }
+    public bool SupportsDrawingZoom { get; }
+    public bool SupportsDrawingPalette { get; }
     public Task Closed => closed.Task;
     // Обработчик события может передать данные интерфейсу или поставить их в очередь.
     public event EventHandler<TransferEventArgs>? TransferChanged;
@@ -62,6 +72,18 @@ public sealed class BridgeConnection : IAsyncDisposable
             throw new ArgumentException("Введите полный адрес, начинающийся с https:// или http://.");
 
         return OfferAsync(TransferKind.Link, link, 0, null);
+    }
+
+    public const int MaxTextLength = 2000;
+
+    public Task<Guid> SendTextAsync(string text)
+    {
+        if (!SupportsText)
+            throw new InvalidOperationException("Обновите QR-мост на втором устройстве.");
+        if (!TransferFile.IsText(text))
+            throw new ArgumentException($"Введите текст длиной до {MaxTextLength} символов.");
+
+        return OfferAsync(TransferKind.Text, text, 0, null);
     }
 
     private async Task<Guid> OfferAsync(TransferKind kind, string name, long size,
@@ -188,6 +210,12 @@ public sealed class BridgeConnection : IAsyncDisposable
             return;
         }
 
+        if (type is FrameType.Drawing or FrameType.DrawingInk)
+        {
+            await ReceiveDrawingAsync(type, data);
+            return;
+        }
+
         Message message = Wire.ReadMessage(data);
         Guid id = message.Id;
         if (id == Guid.Empty || type is FrameType.Hello or FrameType.Ready)
@@ -236,6 +264,7 @@ public sealed class BridgeConnection : IAsyncDisposable
         {
             TransferKind.File => TransferFile.IsName(message.Name),
             TransferKind.Link => message.Size == 0 && TransferFile.IsLink(message.Name),
+            TransferKind.Text => SupportsText && message.Size == 0 && TransferFile.IsText(message.Name),
             _ => false
         };
 
@@ -316,7 +345,7 @@ public sealed class BridgeConnection : IAsyncDisposable
                     {
                         if (sending != job || job.Item.Status != TransferStatus.Sending)
                             return;
-                        await WriteDataAsync(buffer.AsMemory(0, count));
+                        await WriteAsync(FrameType.Data, buffer.AsMemory(0, count));
                         Progress(job, count);
                     }
                     finally { gate.Release(); }
@@ -390,9 +419,9 @@ public sealed class BridgeConnection : IAsyncDisposable
         catch { Stop(); throw; }
     }
 
-    private async Task WriteDataAsync(ReadOnlyMemory<byte> data)
+    private async Task WriteAsync(FrameType type, ReadOnlyMemory<byte> data)
     {
-        try { await Wire.WriteAsync(stream, FrameType.Data, data, stop.Token); }
+        try { await Wire.WriteAsync(stream, type, data, stop.Token); }
         catch { Stop(); throw; }
     }
 

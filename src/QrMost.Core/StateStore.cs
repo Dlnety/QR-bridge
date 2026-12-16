@@ -44,7 +44,8 @@ public static class StateStore
             .Where(item => item is not null && item.Id != Guid.Empty && !string.IsNullOrWhiteSpace(item.Name)
                 && item.Name.Length <= 2000 && Enum.IsDefined(item.Kind) && Enum.IsDefined(item.Status)
                 && item.Size >= 0 && item.Bytes >= 0 && item.Bytes <= item.Size
-                && (item.Kind != TransferKind.Link || TransferFile.IsLink(item.Name)))
+                && (item.Kind != TransferKind.Link || TransferFile.IsLink(item.Name))
+                && (item.Kind != TransferKind.Text || (item.Size == 0 && TransferFile.IsText(item.Name))))
             .DistinctBy(item => (item.Id, item.Incoming))
             .Take(HistoryLimit)
             .Select(item => item with

@@ -10,6 +10,7 @@ internal static class Program
     {
         QrMost.App.App.ScanCamera = CameraView.ScanAsync;
         QrMost.App.App.PickPhoto = PhotoPicker.PickAsync;
+        QrMost.App.App.OpenReceivedFile = ReceivedFilePreview.Open;
         UIApplication.Main(args, null, typeof(AppDelegate));
     }
 }

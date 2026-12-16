@@ -34,6 +34,12 @@ public sealed partial class MainView : UserControl
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "QR-мост");
         settings = AppState.Empty(defaultFolder).Settings;
         InitializeComponent();
+        AddDrawingPalette();
+        DeviceArt.LocalPositionChanged += MoveReceivedBubble;
+        DrawingPad.LineAdded += QueueLine;
+        DrawingPad.ViewportRequested += QueueViewport;
+        drawingTimer.Tick += SendDrawing;
+        ApplyViewport(DrawingViewport.Normal);
         ActiveRows.ItemsSource = active;
         HistoryRows.ItemsSource = history;
         CameraButton.IsVisible = App.ScanCamera is not null;
@@ -81,6 +87,7 @@ public sealed partial class MainView : UserControl
     private void CloseView(object? sender, VisualTreeAttachmentEventArgs args)
     {
         clock.Stop();
+        ResetDrawing();
         pairing?.Cancel();
         if (connection is { } current)
             _ = current.DisposeAsync();
@@ -101,6 +108,7 @@ public sealed partial class MainView : UserControl
         if (Mobile && width > height)
             codeSize = Math.Min(codeSize, height - 90);
         QrImage.Width = QrImage.Height = Math.Max(0, codeSize);
+        ResizeDrawing(width, height);
     }
 
     internal void KeyPressed(object? sender, KeyEventArgs args)
@@ -187,8 +195,13 @@ public sealed partial class MainView : UserControl
         offerId = offer?.Id;
         if (offer is not null)
         {
-            OfferTitle.Text = offer.Name;
-            OfferDetails.Text = offer.Kind == TransferKind.File ? TransferRow.FormatSize(offer.Size) : "Ссылка";
+            OfferTitle.Text = offer.Kind == TransferKind.Text ? "Текстовое сообщение" : offer.Name;
+            OfferDetails.Text = offer.Kind switch
+            {
+                TransferKind.Text => $"{offer.Name.Length} симв.",
+                TransferKind.Link => "Ссылка",
+                _ => TransferRow.FormatSize(offer.Size)
+            };
         }
 
         OfferPanel.IsVisible = offer is not null;
@@ -203,6 +216,7 @@ public sealed partial class MainView : UserControl
         RefreshSendButtons();
         if (isNew || !item.IsActive)
             _ = SaveLocalAsync();
+        UpdateReceipt(item);
     }
 
     private void RefreshSendButtons()
@@ -210,6 +224,7 @@ public sealed partial class MainView : UserControl
         bool canSend = connection is not null && !preparingFile && !active.Any(row => !row.Item.Incoming);
         SendButton.IsEnabled = canSend;
         LinkButton.IsEnabled = canSend;
+        TextButton.IsEnabled = canSend;
         PhotoButton.IsEnabled = canSend;
         DropArea.IsEnabled = canSend;
         if (!canSend)

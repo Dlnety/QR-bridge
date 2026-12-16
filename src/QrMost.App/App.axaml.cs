@@ -14,6 +14,7 @@ public sealed partial class App : Application
     public static Func<Task<string?>>? ScanCamera { get; set; }
     public static Func<Task<(string Name, Stream Data)?>>? PickPhoto { get; set; }
     public static Func<byte[], Task<bool>>? SaveQrImage { get; set; }
+    public static Func<string, bool>? OpenReceivedFile { get; set; }
     public static Func<IReadOnlyList<System.Net.IPAddress>> FindAddresses { get; set; } = Core.Invitation.FindAddresses;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);

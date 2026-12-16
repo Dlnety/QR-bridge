@@ -150,6 +150,156 @@ public sealed class CoreTests
     }
 
     [TestMethod]
+    public async Task TextPreservesUnicodeAndNewlinesInBothDirectionsAndHistory()
+    {
+        await using var pair = await Pair.CreateAsync();
+        string first = "  Привет! ☀️\r\nВторая строка.  ";
+        string second = new('Я', BridgeConnection.MaxTextLength);
+        Guid firstId = await pair.One.SendTextAsync(first);
+        Guid secondId = await pair.Two.SendTextAsync(second);
+        Transfer firstOffer = await Next(pair.ToTwo, firstId, TransferStatus.Waiting);
+        Transfer secondOffer = await Next(pair.ToOne, secondId, TransferStatus.Waiting);
+        Assert.AreEqual(TransferKind.Text, firstOffer.Kind);
+        Assert.AreEqual(first, firstOffer.Name);
+        Assert.AreEqual(second, secondOffer.Name);
+        Assert.IsTrue(firstOffer.Incoming);
+        Assert.IsFalse(Directory.Exists(pair.TwoFolder));
+
+        await Task.WhenAll(pair.Two.AcceptAsync(firstId), pair.One.AcceptAsync(secondId));
+        Transfer saved = await Next(pair.ToTwo, firstId, TransferStatus.Completed);
+        Assert.AreEqual(second, (await Next(pair.ToOne, secondId, TransferStatus.Completed)).Name);
+        Assert.IsNull(saved.SavedPath);
+        Assert.IsFalse(Directory.Exists(pair.TwoFolder));
+
+        using var state = new MemoryStream();
+        await StateStore.WriteAsync(state, new AppState(1, new AppSettings("Тест", pair.TwoFolder), [saved]));
+        state.Position = 0;
+        Assert.AreEqual(first, (await StateStore.ReadAsync(state)).History.Single().Name);
+        Assert.ThrowsExactly<ArgumentException>(() => pair.One.SendTextAsync(second + "Я"));
+        Assert.ThrowsExactly<ArgumentException>(() => pair.One.SendTextAsync(" \n "));
+    }
+
+    [TestMethod]
+    public async Task BothDevicesSeeDrawingAndClearInTheSameOrder()
+    {
+        await using var pair = await Pair.CreateAsync();
+        using var time = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var one = Channel.CreateUnbounded<DrawingEventArgs>();
+        var two = Channel.CreateUnbounded<DrawingEventArgs>();
+        pair.One.DrawingChanged += (_, args) => one.Writer.TryWrite(args);
+        pair.Two.DrawingChanged += (_, args) => two.Writer.TryWrite(args);
+        Assert.IsTrue(pair.One.SupportsDrawing && pair.Two.SupportsDrawing);
+        var first = new DrawingLine(new DrawingPoint(0, 1), new DrawingPoint(ushort.MaxValue, 2));
+        var second = new DrawingLine(new DrawingPoint(30, 40), new DrawingPoint(50, 60));
+
+        await Task.WhenAll(pair.One.SendDrawingAsync([first]), pair.Two.SendDrawingAsync([second]));
+        var shared = new List<DrawingLine>();
+        for (int i = 0; i < 2; i++)
+        {
+            DrawingEventArgs left = await one.Reader.ReadAsync(time.Token);
+            DrawingEventArgs right = await two.Reader.ReadAsync(time.Token);
+            Assert.IsFalse(left.Cleared || right.Cleared);
+            Assert.AreEqual(left.Lines.Single(), right.Lines.Single());
+            shared.Add(left.Lines.Single());
+        }
+        CollectionAssert.AreEquivalent(new[] { first, second }, shared);
+
+        await pair.One.ClearDrawingAsync();
+        await pair.One.SendDrawingAsync([second]);
+        foreach (var screen in new[] { one, two })
+        {
+            Assert.IsTrue((await screen.Reader.ReadAsync(time.Token)).Cleared);
+            Assert.AreEqual(second, (await screen.Reader.ReadAsync(time.Token)).Lines.Single());
+        }
+    }
+
+    [TestMethod]
+    public async Task BothDevicesShareZoomAndPanAndKeepOriginalLines()
+    {
+        await using var pair = await Pair.CreateAsync();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var one = Channel.CreateUnbounded<DrawingEventArgs>();
+        var two = Channel.CreateUnbounded<DrawingEventArgs>();
+        pair.One.DrawingChanged += (_, args) => one.Writer.TryWrite(args);
+        pair.Two.DrawingChanged += (_, args) => two.Writer.TryWrite(args);
+        Assert.IsTrue(pair.One.SupportsDrawingZoom && pair.Two.SupportsDrawingZoom);
+
+        var line = new DrawingLine(new DrawingPoint(500, 300), new DrawingPoint(60_000, 50_000));
+        await pair.One.SendDrawingAsync([line]);
+        Assert.AreEqual(line, (await one.Reader.ReadAsync(timeout.Token)).Lines.Single());
+        Assert.AreEqual(line, (await two.Reader.ReadAsync(timeout.Token)).Lines.Single());
+
+        var zoom = DrawingViewport.Normal.ZoomAt(400, 0.3, 0.7);
+        var pan = zoom.MoveBy(-0.25, 0.1);
+        await pair.One.SetDrawingViewportAsync(zoom);
+        await CheckViewport(zoom);
+        await pair.Two.SetDrawingViewportAsync(pan);
+        await CheckViewport(pan);
+        await pair.One.SetDrawingViewportAsync(DrawingViewport.Normal);
+        await CheckViewport(DrawingViewport.Normal);
+        await pair.Two.SendDrawingAsync([line]);
+        Assert.AreEqual(line, (await one.Reader.ReadAsync(timeout.Token)).Lines.Single());
+        Assert.AreEqual(line, (await two.Reader.ReadAsync(timeout.Token)).Lines.Single());
+
+        async Task CheckViewport(DrawingViewport expected)
+        {
+            foreach (var screen in new[] { one, two })
+            {
+                DrawingEventArgs update = await screen.Reader.ReadAsync(timeout.Token);
+                Assert.AreEqual(expected, update.Viewport);
+                Assert.IsEmpty(update.Lines);
+                Assert.IsFalse(update.Cleared);
+            }
+        }
+    }
+
+    [TestMethod]
+    public void ZoomKeepsThePointUnderTheCursorAndPanStopsAtTheEdges()
+    {
+        var zoom = DrawingViewport.Normal.ZoomAt(400, 0.25, 0.75);
+        Assert.AreEqual(0.25, zoom.X + (0.25 - 0.5) / zoom.Scale, 0.00001);
+        Assert.AreEqual(0.75, zoom.Y + (0.75 - 0.5) / zoom.Scale, 0.00001);
+        var edge = zoom.MoveBy(1000, -1000);
+        Assert.AreEqual(0.125, edge.X, 0.00001);
+        Assert.AreEqual(0.875, edge.Y, 0.00001);
+        Assert.AreEqual(DrawingViewport.Normal, edge.ZoomAt(100));
+    }
+
+    [TestMethod]
+    public async Task BothDevicesKeepTheBrushOfEveryLine()
+    {
+        await using var pair = await Pair.CreateAsync();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var one = Channel.CreateUnbounded<DrawingEventArgs>();
+        var two = Channel.CreateUnbounded<DrawingEventArgs>();
+        pair.One.DrawingChanged += (_, args) => one.Writer.TryWrite(args);
+        pair.Two.DrawingChanged += (_, args) => two.Writer.TryWrite(args);
+        Assert.IsTrue(pair.One.SupportsDrawingPalette && pair.Two.SupportsDrawingPalette);
+
+        var point = new DrawingPoint(15, 20);
+        var end = new DrawingPoint(500, 30_000);
+        DrawingLine[] batch = Enumerable.Range(0, BridgeConnection.MaxDrawingLines)
+            .Select(index => new DrawingLine(point, end,
+                new StrokeStyle((DrawingColor)(index % 6), (DrawingWidth)(index % 3))))
+            .ToArray();
+        DrawingLine[] dots =
+        [
+            new DrawingLine(point, point, new StrokeStyle(DrawingColor.Purple, DrawingWidth.Thick)),
+            new DrawingLine(end, end, new StrokeStyle(DrawingColor.Blue, DrawingWidth.Thin))
+        ];
+        await pair.One.SendDrawingAsync(batch);
+        await CheckLines(batch);
+        await pair.Two.SendDrawingAsync(dots);
+        await CheckLines(dots);
+
+        async Task CheckLines(DrawingLine[] expected)
+        {
+            foreach (var screen in new[] { one, two })
+                CollectionAssert.AreEqual(expected, (await screen.Reader.ReadAsync(timeout.Token)).Lines.ToArray());
+        }
+    }
+
+    [TestMethod]
     public async Task DuplicateNameKeepsExistingFile()
     {
         await using var pair = await Pair.CreateAsync();

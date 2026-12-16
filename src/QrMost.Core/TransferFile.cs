@@ -61,5 +61,9 @@ internal sealed class TransferFile : IDisposable
         && Uri.TryCreate(link, UriKind.Absolute, out var uri)
         && uri.Scheme is "http" or "https" && !string.IsNullOrWhiteSpace(uri.Host)
         && string.IsNullOrEmpty(uri.UserInfo);
+
+    public static bool IsText(string? text) =>
+        !string.IsNullOrWhiteSpace(text) && text.Length <= BridgeConnection.MaxTextLength
+        && !text.Any(character => char.IsControl(character) && character is not ('\r' or '\n' or '\t'));
 }
 

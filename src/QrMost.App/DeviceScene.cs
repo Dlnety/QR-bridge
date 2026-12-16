@@ -53,6 +53,19 @@ public sealed class DeviceScene : Control
 
     internal bool HandsJoined => target == 1 && pose == 1;
     internal double JoinedHandOffset => (HandY - ArtHeight / 2) * ArtScale(1);
+    internal double LocalDeviceOffset => (LocalX - 320) * ArtScale(pose);
+    internal double LocalDeviceTop
+    {
+        get
+        {
+            double scale = ArtScale(pose);
+            return (Bounds.Height - ArtHeight * scale) / 2 + DeviceTop(localKind) * scale;
+        }
+    }
+    internal event Action? LocalPositionChanged;
+
+    private double LocalX => Mix(320, 170, pose);
+    private static double DeviceTop(DeviceKind kind) => kind == DeviceKind.Phone ? 23 : 45;
 
     private double ArtScale(double progress) =>
         Math.Min(Bounds.Width / Mix(320, 570, progress), Bounds.Height / ArtHeight);
@@ -100,7 +113,10 @@ public sealed class DeviceScene : Control
     {
         double now = time.Elapsed.TotalSeconds;
         double step = Math.Clamp((now - changedAt) / 0.48, 0, 1);
+        double previous = pose;
         pose = Mix(from, target, step * step * (3 - 2 * step));
+        if (pose != previous)
+            LocalPositionChanged?.Invoke();
         if (outgoingAt >= 0 && now >= outgoingUntil)
             outgoingAt = -1;
         if (incomingAt >= 0 && now >= incomingUntil)
@@ -120,7 +136,7 @@ public sealed class DeviceScene : Control
         using var fit = context.PushTransform(Matrix.CreateScale(scale, scale)
             * Matrix.CreateTranslation(Bounds.Width / 2 - 320 * scale, (Bounds.Height - ArtHeight * scale) / 2));
 
-        double left = Mix(320, 170, pose);
+        double left = LocalX;
         double right = Mix(550, 470, pose);
         Point leftHand = DrawDevice(context, left, localName, localKind, 1);
         Point rightHand = default;
@@ -144,7 +160,7 @@ public sealed class DeviceScene : Control
     {
         bool phone = kind == DeviceKind.Phone;
         double half = phone ? 51 : 84;
-        double top = phone ? 23 : 45;
+        double top = DeviceTop(kind);
         double bottom = phone ? 192 : 177;
         context.DrawEllipse(Shadow, null, new Point(x, 226), phone ? 52 : 75, 6);
 

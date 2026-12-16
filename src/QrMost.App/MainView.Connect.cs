@@ -157,6 +157,7 @@ public sealed partial class MainView
     {
         connection = current;
         current.TransferChanged += TransferChanged;
+        current.DrawingChanged += DrawingChanged;
         HeroTitle.Text = "Устройства подключены";
         DeviceArt.SetPeer(current.PeerName, current.PeerDevice);
         if (JoinPanel.IsVisible)
@@ -172,9 +173,11 @@ public sealed partial class MainView
     {
         await current.Closed;
         current.TransferChanged -= TransferChanged;
+        current.DrawingChanged -= DrawingChanged;
         if (connection == current)
         {
             connection = null;
+            ResetDrawing();
             DeviceArt.Release();
             ShowStart();
             Say("Подключение завершено.");
@@ -198,9 +201,14 @@ public sealed partial class MainView
         HandTarget.IsVisible = connected;
         DropArea.IsVisible = connected && !Mobile;
         DeviceArt.IsVisible = !invite;
+        ReceivedBubble.IsVisible = !invite && lastReceived is not null;
         QrPanel.IsVisible = invite;
         if (!connected)
+        {
+            SentReceipt.IsVisible = false;
             LinkPanel.IsVisible = false;
+            LinkInput.Text = "";
+        }
         RefreshSendButtons();
     }
 
@@ -253,8 +261,11 @@ public sealed partial class MainView
         finally { SaveQrButton.IsEnabled = true; }
     }
 
-    private void MoveHandTarget(object? sender, SizeChangedEventArgs args) =>
+    private void MoveHandTarget(object? sender, SizeChangedEventArgs args)
+    {
         HandTarget.RenderTransform = new TranslateTransform(0, DeviceArt.JoinedHandOffset);
+        MoveReceivedBubble();
+    }
 
     private async void HandsDoubleTapped(object? sender, TappedEventArgs args)
     {
